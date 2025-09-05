@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Learning Progress Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #e8eaf6 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .icon {
+            width: 32px;
+            height: 32px;
+            color: #1976d2;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            padding: 24px;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-card.completed {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        }
+
+        .stat-card.remaining {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        }
+
+        .stat-card.progress {
+            background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+        }
+
+        .stat-info h3 {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .stat-info p {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .progress-section {
+            margin-bottom: 32px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 16px;
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #1976d2 0%, #7b1fa2 100%);
+            border-radius: 8px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .motivation-message {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 16px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 12px;
+        }
+
+        .motivation-text {
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .checklist-section {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .checklist-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            max-height: 384px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .video-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .video-item:hover {
+            border-color: #1976d2;
+            background: #e3f2fd;
+        }
+
+        .video-item.completed {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+
+        .video-item.completed:hover {
+            background: #c8e6c9;
+        }
+
+        .video-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .video-icon.unchecked {
+            color: #999;
+        }
+
+        .video-icon.checked {
+            color: #4caf50;
+        }
+
+        .video-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .video-item.completed .video-label {
+            color: #2e7d32;
+            text-decoration: line-through;
+        }
+
+        .actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: #666;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #555;
+        }
+
+        .btn-complete {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #45a049;
+        }
+
+        /* Icons using Unicode symbols */
+        .icon-book::before { content: '📚'; }
+        .icon-trophy::before { content: '🏆'; }
+        .icon-target::before { content: '🎯'; }
+        .icon-circle::before { content: '○'; }
+        .icon-check::before { content: '✓'; }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+            
+            .main-card {
+                padding: 24px;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+            }
+            
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-card">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-icon">
+                    <span class="icon icon-book"></span>
+                    <h1 class="title">C++ Learning Progress</h1>
+                </div>
+                <p class="subtitle">Track your journey through all 74 videos</p>
+            </div>
+
+            <!-- Progress Stats -->
+            <div class="stats-grid">
+                <div class="stat-card completed">
+                    <div class="stat-info">
+                        <h3>Completed</h3>
+                        <p id="completed-count">0</p>
+                    </div>
+                    <span class="icon-check"></span>
+                </div>
+                
+                <div class="stat-card remaining">
+                    <div class="stat-info">
+                        <h3>Remaining</h3>
+                        <p id="remaining-count">74</p>
+                    </div>
+                    <span class="icon-target"></span>
+                </div>
+                
+                <div class="stat-card progress">
+                    <div class="stat-info">
+                        <h3>Progress</h3>
+                        <p><span id="progress-percentage">0</span>%</p>
+                    </div>
+                    <span class="icon-trophy"></span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span class="progress-label">Overall Progress</span>
+                    <span class="progress-label"><span id="progress-text">0</span>%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <!-- Motivational Message -->
+            <div class="motivation-message">
+                <p class="motivation-text" id="motivation-text">Let's start your C++ journey! 🚀</p>
+            </div>
+
+            <!-- Video Checklist -->
+            <div class="checklist-section">
+                <h3 class="checklist-title">Video Checklist</h3>
+                <div class="video-grid" id="video-grid">
+                    <!-- Videos will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="actions">
+                <button class="btn btn-reset" onclick="resetAll()">Reset All</button>
+                <button class="btn btn-complete" onclick="markAllComplete()">Mark All Complete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_VIDEOS = 74;
+        const STORAGE_KEY = 'cpp-learning-progress';
+        let completedVideos = new Set();
+
+        // Load progress from localStorage
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const savedArray = JSON.parse(saved);
+                    completedVideos = new Set(savedArray);
+                }
+            } catch (error) {
+                console.log('Could not load progress:', error);
+            }
+        }
+
+        // Save progress to localStorage
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedVideos]));
+            } catch (error) {
+                console.log('Could not save progress:', error);
+            }
+        }
+
+        // Update all UI elements
+        function updateUI() {
+            const completedCount = completedVideos.size;
+            const remainingCount = TOTAL_VIDEOS - completedCount;
+            const percentage = Math.round((completedCount / TOTAL_VIDEOS) * 100);
+
+            // Update stats
+            document.getElementById('completed-count').textContent = completedCount;
+            document.getElementById('remaining-count').textContent = remainingCount;
+            document.getElementById('progress-percentage').textContent = percentage;
+            document.getElementById('progress-text').textContent = percentage;
+
+            // Update progress bar
+            document.getElementById('progress-bar').style.width = percentage + '%';
+
+            // Update motivational message
+            document.getElementById('motivation-text').textContent = getMotivationalMessage(percentage);
+
+            // Update video items
+            updateVideoItems();
+
+            // Save progress
+            saveProgress();
+        }
+
+        // Get motivational message based on progress
+        function getMotivationalMessage(percentage) {
+            if (percentage === 0) return "Let's start your C++ journey! 🚀";
+            if (percentage < 25) return "Great start! Keep building momentum! 💪";
+            if (percentage < 50) return "You're making solid progress! 🔥";
+            if (percentage < 75) return "More than halfway there! You're crushing it! ⚡";
+            if (percentage < 100) return "Almost there! The finish line is in sight! 🏁";
+            return "Congratulations! You've mastered the playlist! 🎉";
+        }
+
+        // Toggle video completion
+        function toggleVideo(videoNumber) {
+            if (completedVideos.has(videoNumber)) {
+                completedVideos.delete(videoNumber);
+            } else {
+                completedVideos.add(videoNumber);
+            }
+            updateUI();
+        }
+
+        // Create video grid items
+        function createVideoGrid() {
+            const videoGrid = document.getElementById('video-grid');
+            videoGrid.innerHTML = '';
+
+            for (let i = 1; i <= TOTAL_VIDEOS; i++) {
+                const videoItem = document.createElement('div');
+                videoItem.className = 'video-item';
+                videoItem.onclick = () => toggleVideo(i);
+
+                const icon = document.createElement('span');
+                icon.className = 'video-icon icon-circle';
+
+                const label = document.createElement('span');
+                label.className = 'video-label';
+                label.textContent = `Video ${i}`;
+
+                videoItem.appendChild(icon);
+                videoItem.appendChild(label);
+                videoGrid.appendChild(videoItem);
+            }
+        }
+
+        // Update video items appearance
+        function updateVideoItems() {
+            const videoItems = document.querySelectorAll('.video-item');
+            videoItems.forEach((item, index) => {
+                const videoNumber = index + 1;
+                const isCompleted = completedVideos.has(videoNumber);
+                const icon = item.querySelector('.video-icon');
+
+                if (isCompleted) {
+                    item.classList.add('completed');
+                    icon.className = 'video-icon icon-check checked';
+                } else {
+                    item.classList.remove('completed');
+                    icon.className = 'video-icon icon-circle unchecked';
+                }
+            });
+        }
+
+        // Reset all progress
+        function resetAll() {
+            if (confirm('Are you sure you want to reset all progress?')) {
+                completedVideos.clear();
+                updateUI();
+            }
+        }
+
+        // Mark all videos as complete
+        function markAllComplete() {
+            if (confirm('Mark all videos as complete?')) {
+                completedVideos = new Set(Array.from({length: TOTAL_VIDEOS}, (_, i) => i + 1));
+                updateUI();
+            }
+        }
+
+        // Initialize the app
+        function init() {
+            loadProgress();
+            createVideoGrid();
+            updateUI();
+        }
+
+        // Start the app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
